@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animação Onda de Partículas Rosa</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: transparent;
+        }
+        #particle-wave-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particle-wave-canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('particle-wave-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // --- CONFIGURAÇÕES DA ANIMAÇÃO ---
+        // CORES ATUALIZADAS AQUI
+        const PARTICLE_BASE_COLOR = 'rgba(255, 41, 92, 0.7)'; // Cor principal da partícula (#ff295c)
+        const PARTICLE_GLOW_COLOR = 'rgba(255, 41, 92, 0.5)'; // Cor do brilho (#ff295c)
+        
+        const PARTICLE_COUNT = 300;
+        const PARTICLE_GLOW_STRENGTH = 8;
+        const WAVE_AMPLITUDE = 80;
+        const WAVE_FREQUENCY = 0.005;
+        const WAVE_SPEED = 0.008;
+        const PARTICLE_SPEED_VARIATION = 0.1;
+        // --- FIM DAS CONFIGURAÇÕES ---
+
+        let time = 0;
+        let particlesArray = [];
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.initialY = canvas.height / 2 + (Math.random() * WAVE_AMPLITUDE * 2) - WAVE_AMPLITUDE;
+                this.x = Math.random() * canvas.width;
+            }
+
+            reset() {
+                this.x = -Math.random() * 100;
+                this.initialY = canvas.height / 2 + (Math.random() * WAVE_AMPLITUDE * 2) - WAVE_AMPLITUDE;
+                this.speedX = WAVE_SPEED + (Math.random() * PARTICLE_SPEED_VARIATION);
+                this.size = (Math.random() * 1.5) + 0.5;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = PARTICLE_BASE_COLOR;
+                ctx.shadowBlur = PARTICLE_GLOW_STRENGTH;
+                ctx.shadowColor = PARTICLE_GLOW_COLOR;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y = this.initialY + Math.sin(this.x * WAVE_FREQUENCY + time) * WAVE_AMPLITUDE;
+                if (this.x > canvas.width + this.size) {
+                    this.reset();
+                }
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            time += WAVE_SPEED * 0.5;
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
